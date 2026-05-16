@@ -18,7 +18,7 @@ export interface MarketBrief {
   urgency_score: number
   signal: 'tailwind' | 'headwind' | 'mixed' | 'neutral'
   top_story: string
-  action: string
+  watch_for: string
   timestamp: string
 }
 

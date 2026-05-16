@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Solar Policy Intelligence | Lumen Energy',
+  title: 'Solar Policy Intelligence Dashboard',
   description: 'Market intelligence dashboard for solar policy news, regulatory activity, and search trends by US state.',
 }
 
