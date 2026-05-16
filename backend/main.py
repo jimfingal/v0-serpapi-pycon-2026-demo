@@ -201,19 +201,22 @@ Respond only in JSON with this shape:
 }
 
 Guidelines:
-- urgency_score: 1-3 = low activity/stable, 4-6 = moderate activity, 7-10 = high activity/significant changes
+- THE SCORE AND SIGNAL MUST BE ALIGNED:
+  - urgency_score 1-3 = "headwind" (bad news for solar)
+  - urgency_score 4-6 = "neutral" or "mixed" (no clear direction)
+  - urgency_score 7-10 = "tailwind" (good news for solar)
 
 SIGNAL CLASSIFICATION (this is critical - get it right):
-- "tailwind" = GOOD for solar industry, encourages solar development. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion, ITC tax credit EXTENSION or EXPANSION, new tax credits, increased funding
-- "headwind" = BAD for solar industry, discourages solar development. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar, ITC tax credit EXPIRATION or REDUCTION, tax credit phaseout, subsidy cuts, regulatory uncertainty
-- "mixed" = both positive AND negative factors present in the news
-- "neutral" = no significant policy changes, routine updates only
+- "tailwind" (score 7-10) = GOOD for solar industry, encourages solar development. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion, ITC tax credit EXTENSION or EXPANSION, new tax credits, increased funding
+- "headwind" (score 1-3) = BAD for solar industry, discourages solar development. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar, ITC tax credit EXPIRATION or REDUCTION, tax credit phaseout, subsidy cuts, regulatory uncertainty
+- "mixed" (score 4-6) = both positive AND negative factors present in the news
+- "neutral" (score 4-6) = no significant policy changes, routine updates only
 
 IMPORTANT DISTINCTIONS:
-- ITC/tax credit EXTENSION, EXPANSION, or RENEWAL = TAILWIND (good - keeps incentives flowing)
-- ITC/tax credit EXPIRATION, REDUCTION, or PHASEOUT = HEADWIND (bad - removes incentives)
-- New capacity, new programs, new investments = TAILWIND
-- Program cuts, project cancellations, regulatory barriers = HEADWIND
+- ITC/tax credit EXTENSION, EXPANSION, or RENEWAL = TAILWIND (score 7-10)
+- ITC/tax credit EXPIRATION, REDUCTION, or PHASEOUT = HEADWIND (score 1-3)
+- New capacity, new programs, new investments = TAILWIND (score 7-10)
+- Program cuts, project cancellations, regulatory barriers = HEADWIND (score 1-3)
 
 - For watch_for: Focus on upcoming commission hearings, pending legislation, rate case decisions, interconnection rule changes, or emerging policy trends
 - Be concise and informative"""
