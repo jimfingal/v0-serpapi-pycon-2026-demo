@@ -1,14 +1,13 @@
-import type { Metadata } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import type { Metadata, Viewport } from 'next'
+import { Inter } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 
-const _geist = Geist({ subsets: ["latin"] });
-const _geistMono = Geist_Mono({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 export const metadata: Metadata = {
-  title: 'v0 App',
-  description: 'Created with v0',
+  title: 'Solar Policy Intelligence Dashboard',
+  description: 'Market intelligence tool that monitors solar policy news, regulatory activity, and search trends by US state.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -29,14 +28,20 @@ export const metadata: Metadata = {
   },
 }
 
+export const viewport: Viewport = {
+  themeColor: '#0f1117',
+  width: 'device-width',
+  initialScale: 1,
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
-      <body className="font-sans antialiased">
+    <html lang="en" className="dark bg-[#0f1117]">
+      <body className={`${inter.variable} font-sans antialiased bg-[#0f1117]`}>
         {children}
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
