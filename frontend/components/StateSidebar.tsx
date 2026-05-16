@@ -11,15 +11,13 @@ interface StateSidebarProps {
 }
 
 export function StateSidebar({ states, selectedState, onSelectState, urgencyScores }: StateSidebarProps) {
-  const getScoreColor = (score: number | undefined) => {
-    if (score === undefined) return 'bg-[#374151]'
+  const getScoreColor = (score: number) => {
     if (score >= 7) return 'bg-[#00C48C]'
     if (score >= 4) return 'bg-yellow-500'
     return 'bg-red-500'
   }
 
-  const getScoreDotColor = (score: number | undefined) => {
-    if (score === undefined) return '#4b5563'
+  const getScoreDotColor = (score: number) => {
     if (score >= 7) return '#00C48C'
     if (score >= 4) return '#eab308'
     return '#ef4444'
@@ -32,8 +30,7 @@ export function StateSidebar({ states, selectedState, onSelectState, urgencyScor
       </div>
       <nav className="py-2">
         {states.map((state) => {
-          const score = urgencyScores[state.abbreviation]
-          const hasScore = score !== undefined
+          const score = urgencyScores[state.abbreviation] ?? 5
           const isSelected = selectedState === state.abbreviation
 
           return (
@@ -62,19 +59,13 @@ export function StateSidebar({ states, selectedState, onSelectState, urgencyScor
                   <span className="text-[#6b7280] text-sm ml-2">{state.abbreviation}</span>
                 </div>
               </div>
-              {hasScore ? (
-                <span className={cn(
-                  'text-xs font-bold px-2 py-0.5 rounded',
-                  getScoreColor(score),
-                  'text-white'
-                )}>
-                  {score}
-                </span>
-              ) : (
-                <span className="text-xs text-[#6b7280] px-2 py-0.5">
-                  --
-                </span>
-              )}
+              <span className={cn(
+                'text-xs font-bold px-2 py-0.5 rounded',
+                getScoreColor(score),
+                'text-white'
+              )}>
+                {score}
+              </span>
             </button>
           )
         })}
