@@ -94,10 +94,38 @@ class StateDataResponse(BaseModel):
     error: Optional[str] = None
 
 
-def is_relevant_article(title: str, snippet: str) -> bool:
-    """Check if an article is relevant to solar/energy topics."""
+def is_relevant_article(title: str, snippet: str, state_name: str = None) -> bool:
+    """Check if an article is relevant to solar/energy topics and the given state."""
     text = f"{title} {snippet}".lower()
-    return any(keyword.lower() in text for keyword in RELEVANCE_KEYWORDS)
+    
+    # Must contain solar/energy keywords
+    has_energy_keyword = any(keyword.lower() in text for keyword in RELEVANCE_KEYWORDS)
+    if not has_energy_keyword:
+        return False
+    
+    # If state is provided, check for state relevance
+    if state_name:
+        state_lower = state_name.lower()
+        # List of other states to filter out (if article mentions these but not our state)
+        other_states = [
+            "california", "texas", "new york", "florida", "massachusetts",
+            "colorado", "new jersey", "arizona", "illinois", "washington",
+            "oregon", "delaware", "nevada", "georgia", "north carolina",
+            "south carolina", "pennsylvania", "ohio", "michigan", "virginia",
+            "maryland", "connecticut", "minnesota", "wisconsin", "indiana"
+        ]
+        
+        # Check if article mentions our target state
+        mentions_target_state = state_lower in text
+        
+        # Check if article mentions other states
+        other_state_mentions = [s for s in other_states if s != state_lower and s in text]
+        
+        # If article mentions other states but not our target state, filter it out
+        if other_state_mentions and not mentions_target_state:
+            return False
+    
+    return True
 
 
 def classify_signal(text: str) -> str:
@@ -341,8 +369,8 @@ async def get_state_data(state_abbr: str) -> StateDataResponse:
             snippet = item.get("snippet", "")
             link = item.get("link", "")
             
-            # Skip irrelevant articles
-            if not is_relevant_article(title, snippet):
+            # Skip irrelevant articles or articles about other states
+            if not is_relevant_article(title, snippet, state_name):
                 continue
             
             if link and link not in seen_urls:
