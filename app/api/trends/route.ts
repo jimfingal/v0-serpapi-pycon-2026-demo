@@ -37,8 +37,11 @@ export async function GET(request: NextRequest) {
     if (term === "community solar") {
       return `community solar ${stateName}`
     }
-    if (term === "utility commission solar ruling") {
-      return `${stateName} utility commission solar ruling`
+    if (term === "utility commission solar") {
+      return `${stateName} utility commission solar`
+    }
+    if (term === "virtual power plant") {
+      return `virtual power plant ${stateName}`
     }
     return term
   })
