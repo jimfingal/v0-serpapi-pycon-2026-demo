@@ -6,6 +6,50 @@ import type { NewsArticle } from "@/lib/types"
 // NOTE: In production, use server-side env vars without NEXT_PUBLIC_ prefix
 const SERPAPI_KEY = process.env.SERPAPI_KEY || process.env.NEXT_PUBLIC_SERPAPI_KEY
 
+// Keywords that indicate an article is relevant to solar/energy
+const RELEVANCE_KEYWORDS = [
+  "solar",
+  "renewable",
+  "energy",
+  "utility",
+  "grid",
+  "battery",
+  "storage",
+  "power",
+  "electricity",
+  "electric",
+  "megawatt",
+  "kilowatt",
+  "photovoltaic",
+  "pv",
+  "net metering",
+  "interconnection",
+  "rate case",
+  "commission",
+  "puc",
+  "ferc",
+  "ira",
+  "itc",
+  "tax credit",
+  "incentive",
+  "tariff",
+  "clean energy",
+  "carbon",
+  "emissions",
+  "climate",
+  "virtual power plant",
+  "vpp",
+  "distributed",
+  "rooftop",
+  "community solar",
+]
+
+// Check if an article is relevant to solar/energy topics
+function isRelevantArticle(title: string, snippet: string): boolean {
+  const text = `${title} ${snippet}`.toLowerCase()
+  return RELEVANCE_KEYWORDS.some((keyword) => text.includes(keyword.toLowerCase()))
+}
+
 interface SerpApiNewsResult {
   title?: string
   source?: { name?: string }
@@ -56,14 +100,22 @@ export async function GET(request: NextRequest) {
     for (const result of results) {
       if (result.status === "fulfilled" && result.value.news_results) {
         for (const item of result.value.news_results) {
+          const title = item.title || ""
+          const snippet = item.snippet || ""
+          
+          // Skip irrelevant articles (e.g., product reviews, unrelated topics)
+          if (!isRelevantArticle(title, snippet)) {
+            continue
+          }
+          
           if (item.link && !seen.has(item.link)) {
             seen.add(item.link)
-            const text = `${item.title || ""} ${item.snippet || ""}`
+            const text = `${title} ${snippet}`
             articles.push({
-              title: item.title || "Untitled",
+              title: title || "Untitled",
               source: item.source?.name || "Unknown Source",
               date: item.date || "Unknown Date",
-              snippet: item.snippet || "",
+              snippet: snippet,
               link: item.link,
               signal: classifySignal(text),
             })
