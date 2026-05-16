@@ -37,13 +37,9 @@ export default function Dashboard() {
     setSelectedState(abbr)
   }, [])
 
-  // Build urgency scores from cached data
+  // Build urgency scores from cached data - only include states we have data for
   const urgencyScores = useMemo(() => {
     const scores: Record<string, number> = {}
-    // Default to 5 for all states, use actual score for selected state
-    MONITORED_STATES.forEach(s => {
-      scores[s.abbreviation] = 5
-    })
     if (data?.brief?.urgency_score) {
       scores[selectedState] = data.brief.urgency_score
     }
