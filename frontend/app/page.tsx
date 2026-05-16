@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo, useRef, useEffect } from 'react'
 import useSWR from 'swr'
 import { RefreshCw, Sun, Zap } from 'lucide-react'
 import { StateSidebar } from '@/components/StateSidebar'
@@ -20,6 +20,10 @@ const fetcher = async (url: string): Promise<StateDataResponse> => {
 export default function Dashboard() {
   const [selectedState, setSelectedState] = useState('CA')
   
+  // Cache for urgency scores - persists across state selections
+  const scoresCacheRef = useRef<Record<string, number>>({})
+  const [cachedScores, setCachedScores] = useState<Record<string, number>>({})
+  
   const { data, error, isLoading, mutate } = useSWR<StateDataResponse>(
     `/api/state/${selectedState}`,
     fetcher,
@@ -37,14 +41,16 @@ export default function Dashboard() {
     setSelectedState(abbr)
   }, [])
 
-  // Build urgency scores from cached data - only include states we have data for
-  const urgencyScores = useMemo(() => {
-    const scores: Record<string, number> = {}
+  // Update cache when we get new data
+  useEffect(() => {
     if (data?.brief?.urgency_score) {
-      scores[selectedState] = data.brief.urgency_score
+      scoresCacheRef.current[selectedState] = data.brief.urgency_score
+      setCachedScores({ ...scoresCacheRef.current })
     }
-    return scores
   }, [data?.brief?.urgency_score, selectedState])
+
+  // Use cached scores for all states we've fetched
+  const urgencyScores = cachedScores
 
   const currentStateName = MONITORED_STATES.find(s => s.abbreviation === selectedState)?.name || selectedState
 
