@@ -60,7 +60,7 @@ export function MarketBrief({ brief }: MarketBriefProps) {
 
       {/* Action */}
       <div className="bg-[#00C48C]/10 border border-[#00C48C]/20 rounded-lg p-4">
-        <span className="font-semibold text-[#00C48C]">Lumen Action: </span>
+        <span className="font-semibold text-[#00C48C]">Action: </span>
         <span className="text-gray-300">{brief.action}</span>
       </div>
     </div>

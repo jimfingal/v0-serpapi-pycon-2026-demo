@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { RefreshCw } from "lucide-react"
 import { MONITORED_STATES, type StateConfig } from "@/lib/states"
 import type { NewsArticle, MarketBrief as MarketBriefType, TrendData } from "@/lib/types"
@@ -14,6 +14,14 @@ import {
   SkeletonTrends,
 } from "@/components/SkeletonLoader"
 
+// Cache type for storing state data
+interface StateDataCache {
+  news: NewsArticle[]
+  brief: MarketBriefType | null
+  trends: TrendData[]
+  briefError: boolean
+}
+
 export default function Dashboard() {
   const [selectedState, setSelectedState] = useState<StateConfig>(
     MONITORED_STATES[0] // California by default
@@ -26,7 +34,21 @@ export default function Dashboard() {
   const [briefError, setBriefError] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
 
-  const fetchStateData = useCallback(async (state: StateConfig) => {
+  // Cache to store fetched data per state
+  const cacheRef = useRef<Record<string, StateDataCache>>({})
+
+  const fetchStateData = useCallback(async (state: StateConfig, forceRefresh = false) => {
+    // Check cache first (unless forcing refresh)
+    const cached = cacheRef.current[state.abbreviation]
+    if (cached && !forceRefresh) {
+      setNews(cached.news)
+      setBrief(cached.brief)
+      setTrends(cached.trends)
+      setBriefError(cached.briefError)
+      setLoading(false)
+      return
+    }
+
     setLoading(true)
     setBriefError(false)
     setNews([])
@@ -46,8 +68,12 @@ export default function Dashboard() {
       const trendsData = await trendsRes.json()
 
       const articles: NewsArticle[] = newsData.articles || []
+      const trendsResult: TrendData[] = trendsData.trends || []
       setNews(articles)
-      setTrends(trendsData.trends || [])
+      setTrends(trendsResult)
+
+      let briefResult: MarketBriefType | null = null
+      let briefErrorResult = false
 
       // Fetch AI brief if we have articles
       if (articles.length > 0) {
@@ -63,7 +89,8 @@ export default function Dashboard() {
 
           if (briefRes.ok) {
             const briefData = await briefRes.json()
-            setBrief(briefData.brief)
+            briefResult = briefData.brief
+            setBrief(briefResult)
             // Update state score
             if (briefData.brief?.urgency_score) {
               setStateScores((prev) => ({
@@ -72,11 +99,21 @@ export default function Dashboard() {
               }))
             }
           } else {
+            briefErrorResult = true
             setBriefError(true)
           }
         } catch {
+          briefErrorResult = true
           setBriefError(true)
         }
+      }
+
+      // Store in cache
+      cacheRef.current[state.abbreviation] = {
+        news: articles,
+        brief: briefResult,
+        trends: trendsResult,
+        briefError: briefErrorResult,
       }
     } catch (error) {
       console.error("Error fetching state data:", error)
@@ -92,7 +129,7 @@ export default function Dashboard() {
 
   const handleRefresh = async () => {
     setRefreshing(true)
-    await fetchStateData(selectedState)
+    await fetchStateData(selectedState, true) // Force refresh, bypass cache
     setRefreshing(false)
   }
 
@@ -167,7 +204,7 @@ export default function Dashboard() {
 
             {/* Footer */}
             <footer className="text-center text-xs text-gray-600 py-4 border-t border-[#2a2d3a]">
-              Powered by SerpApi + Claude | Lumen Energy Market Intelligence
+              Powered by SerpApi + Claude
             </footer>
           </div>
         </main>

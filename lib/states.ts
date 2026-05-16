@@ -26,7 +26,7 @@ export const SEARCH_TERMS = [
 
 export function getNewsQueries(stateName: string): string[] {
   return [
-    `net metering ${stateName} 2025`,
+    `net metering ${stateName} 2026`,
     `commercial solar incentive ${stateName}`,
     `${stateName} utility commission solar ruling`,
     `ITC solar tax credit`,

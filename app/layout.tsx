@@ -6,8 +6,8 @@ import './globals.css'
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
 
 export const metadata: Metadata = {
-  title: 'Solar Policy Intelligence Dashboard | Lumen Energy',
-  description: 'Market intelligence tool that monitors solar policy news, regulatory activity, and search trends by US state for Lumen Energy sales team.',
+  title: 'Solar Policy Intelligence Dashboard',
+  description: 'Market intelligence tool that monitors solar policy news, regulatory activity, and search trends by US state.',
   generator: 'v0.app',
   icons: {
     icon: [

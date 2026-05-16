@@ -24,9 +24,10 @@ export function StateSidebar({
       </div>
       <nav className="flex-1 overflow-y-auto">
         {MONITORED_STATES.map((state) => {
-          const score = stateScores[state.abbreviation] ?? 5
+          const score = stateScores[state.abbreviation]
+          const hasScore = score !== undefined
           const isSelected = selectedState.abbreviation === state.abbreviation
-          const dotColor = getScoreColor(score)
+          const dotColor = hasScore ? getScoreColor(score) : "#4b5563" // gray-600 when no score
 
           return (
             <button
@@ -57,16 +58,22 @@ export function StateSidebar({
                   </span>
                 </div>
               </div>
-              <span
-                className={cn(
-                  "text-xs font-bold px-2 py-0.5 rounded",
-                  score >= 7 && "bg-emerald-500/20 text-emerald-400",
-                  score >= 4 && score < 7 && "bg-yellow-500/20 text-yellow-400",
-                  score < 4 && "bg-red-500/20 text-red-400"
-                )}
-              >
-                {score}
-              </span>
+              {hasScore ? (
+                <span
+                  className={cn(
+                    "text-xs font-bold px-2 py-0.5 rounded",
+                    score >= 7 && "bg-emerald-500/20 text-emerald-400",
+                    score >= 4 && score < 7 && "bg-yellow-500/20 text-yellow-400",
+                    score < 4 && "bg-red-500/20 text-red-400"
+                  )}
+                >
+                  {score}
+                </span>
+              ) : (
+                <span className="text-xs text-gray-600 px-2 py-0.5">
+                  --
+                </span>
+              )}
             </button>
           )
         })}
@@ -104,10 +111,11 @@ export function MobileStateSelector({
         className="w-full bg-[#0f1117] border border-[#2a2d3a] text-gray-200 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#00C48C]"
       >
         {MONITORED_STATES.map((state) => {
-          const score = stateScores[state.abbreviation] ?? 5
+          const score = stateScores[state.abbreviation]
+          const hasScore = score !== undefined
           return (
             <option key={state.abbreviation} value={state.abbreviation}>
-              {state.name} ({state.abbreviation}) - Score: {score}
+              {state.name} ({state.abbreviation}){hasScore ? ` - Score: ${score}` : ""}
             </option>
           )
         })}

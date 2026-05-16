@@ -4,7 +4,7 @@ import type { MarketBrief, NewsArticle } from "@/lib/types"
 // NOTE: In production, use server-side env vars without NEXT_PUBLIC_ prefix
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || process.env.NEXT_PUBLIC_ANTHROPIC_KEY
 
-const SYSTEM_PROMPT = `You are a solar market intelligence analyst for Lumen Energy, a commercial rooftop solar company. 
+const SYSTEM_PROMPT = `You are a solar market intelligence analyst for a commercial rooftop solar company. 
 You will receive a batch of recent news snippets about solar policy in a given US state. 
 Respond only in JSON with this shape:
 {
@@ -12,7 +12,7 @@ Respond only in JSON with this shape:
   "urgency_score": <number 1-10>,
   "signal": "tailwind" | "headwind" | "mixed" | "neutral",
   "top_story": "one sentence about the single most important development",
-  "action": "one sentence sales recommendation for Lumen's team"
+  "action": "one sentence sales recommendation"
 }
 
 Guidelines:
