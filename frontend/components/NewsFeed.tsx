@@ -34,27 +34,61 @@ export function NewsFeed({ news, isLoading }: NewsFeedProps) {
     }
   }
 
-  // Parse date for sorting (handles relative dates like "2 days ago")
+  // Parse date for sorting (handles relative dates like "2 days ago", "3 hours ago", etc.)
   const parseDate = (dateStr: string): number => {
-    const now = Date.now()
-    const lower = dateStr.toLowerCase()
+    if (!dateStr) return 0
     
-    if (lower.includes('hour') || lower.includes('minute')) {
-      return now
+    const now = Date.now()
+    const lower = dateStr.toLowerCase().trim()
+    
+    // Handle "X minutes ago"
+    if (lower.includes('minute')) {
+      const match = lower.match(/(\d+)/)
+      const minutes = match ? parseInt(match[1]) : 1
+      return now - minutes * 60 * 1000
     }
+    
+    // Handle "X hours ago"
+    if (lower.includes('hour')) {
+      const match = lower.match(/(\d+)/)
+      const hours = match ? parseInt(match[1]) : 1
+      return now - hours * 60 * 60 * 1000
+    }
+    
+    // Handle "yesterday"
+    if (lower.includes('yesterday')) {
+      return now - 24 * 60 * 60 * 1000
+    }
+    
+    // Handle "X days ago"
     if (lower.includes('day')) {
       const match = lower.match(/(\d+)/)
       const days = match ? parseInt(match[1]) : 1
       return now - days * 24 * 60 * 60 * 1000
     }
+    
+    // Handle "X weeks ago"
     if (lower.includes('week')) {
       const match = lower.match(/(\d+)/)
       const weeks = match ? parseInt(match[1]) : 1
       return now - weeks * 7 * 24 * 60 * 60 * 1000
     }
     
+    // Handle "X months ago"
+    if (lower.includes('month')) {
+      const match = lower.match(/(\d+)/)
+      const months = match ? parseInt(match[1]) : 1
+      return now - months * 30 * 24 * 60 * 60 * 1000
+    }
+    
+    // Try to parse standard date formats (e.g., "Jan 15, 2026", "2026-01-15")
     const parsed = Date.parse(dateStr)
-    return isNaN(parsed) ? 0 : parsed
+    if (!isNaN(parsed)) {
+      return parsed
+    }
+    
+    // Fallback: return 0 (will sort to bottom)
+    return 0
   }
 
   // Sort by date (most recent first) and filter
