@@ -12,3 +12,20 @@ export const MONITORED_STATES: State[] = [
   { name: "Illinois", abbreviation: "IL", code: "US-IL" },
   { name: "Washington", abbreviation: "WA", code: "US-WA" },
 ]
+
+export const SEARCH_TERMS = [
+  "commercial solar",
+  "community solar",
+  "solar incentives",
+  "virtual power plant",
+  "front of the meter battery storage",
+]
+
+export function getNewsQueries(stateName: string): string[] {
+  return [
+    `net metering ${stateName} 2026`,
+    `commercial solar incentive ${stateName}`,
+    `${stateName} utility commission solar ruling`,
+    `ITC solar tax credit`,
+  ]
+}

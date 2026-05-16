@@ -7,7 +7,7 @@ from datetime import datetime
 import fastapi
 import fastapi.middleware.cors
 from pydantic import BaseModel
-import httpx
+import serpapi
 import anthropic
 
 app = fastapi.FastAPI()
@@ -38,6 +38,25 @@ STATES = [
     {"name": "Washington", "abbreviation": "WA", "code": "US-WA"},
 ]
 
+# Search terms for trends panel
+SEARCH_TERMS = [
+    "commercial solar",
+    "community solar",
+    "solar incentives",
+    "virtual power plant",
+    "front of the meter battery storage",
+]
+
+# Keywords for relevance filtering
+RELEVANCE_KEYWORDS = [
+    "solar", "renewable", "energy", "utility", "grid", "battery", "storage",
+    "power", "electricity", "electric", "megawatt", "kilowatt", "photovoltaic",
+    "pv", "net metering", "interconnection", "rate case", "commission", "puc",
+    "ferc", "ira", "itc", "tax credit", "incentive", "tariff", "clean energy",
+    "carbon", "emissions", "climate", "virtual power plant", "vpp", "distributed",
+    "rooftop", "community solar",
+]
+
 
 class NewsResult(BaseModel):
     title: str
@@ -53,7 +72,7 @@ class MarketBrief(BaseModel):
     urgency_score: int
     signal: str
     top_story: str
-    action: str
+    watch_for: str
     timestamp: str
 
 
@@ -75,11 +94,25 @@ class StateDataResponse(BaseModel):
     error: Optional[str] = None
 
 
+def is_relevant_article(title: str, snippet: str) -> bool:
+    """Check if an article is relevant to solar/energy topics."""
+    text = f"{title} {snippet}".lower()
+    return any(keyword.lower() in text for keyword in RELEVANCE_KEYWORDS)
+
+
 def classify_signal(text: str) -> str:
     """Classify a news story as tailwind, headwind, or neutral based on keywords."""
     text_lower = text.lower()
-    tailwind_keywords = ["incentive", "credit", "extension", "approve", "pass", "growth", "support", "expand", "boost", "increase", "benefit"]
-    headwind_keywords = ["cut", "repeal", "reduce", "oppose", "block", "delay", "ruling against", "eliminate", "restrict", "end", "halt"]
+    tailwind_keywords = [
+        "incentive", "credit", "extension", "approve", "pass", "growth", 
+        "support", "expand", "boost", "increase", "benefit", "launch",
+        "new program", "megawatt", "capacity", "investment", "funding"
+    ]
+    headwind_keywords = [
+        "cut", "repeal", "reduce", "oppose", "block", "delay", 
+        "ruling against", "eliminate", "restrict", "end", "halt",
+        "tariff", "fee", "penalty", "ban"
+    ]
     
     tailwind_count = sum(1 for kw in tailwind_keywords if kw in text_lower)
     headwind_count = sum(1 for kw in headwind_keywords if kw in text_lower)
@@ -91,30 +124,20 @@ def classify_signal(text: str) -> str:
     return "neutral"
 
 
-async def fetch_news_for_query(client: httpx.AsyncClient, query: str) -> list[dict]:
+def fetch_news_for_query(client: serpapi.Client, query: str) -> list[dict]:
     """Fetch news results from SerpAPI for a given query."""
-    if not SERPAPI_KEY:
-        return []
-    
     try:
-        response = await client.get(
-            "https://serpapi.com/search.json",
-            params={
-                "engine": "google_news",
-                "q": query,
-                "api_key": SERPAPI_KEY,
-            },
-            timeout=30.0,
-        )
-        response.raise_for_status()
-        data = response.json()
+        results = client.search({
+            "engine": "google_news",
+            "q": query,
+        })
         
-        results = []
-        news_results = data.get("news_results", [])
+        news_items = []
+        news_results = results.get("news_results", [])
         
         for item in news_results[:5]:  # Limit to 5 per query
             source_info = item.get("source", {})
-            results.append({
+            news_items.append({
                 "title": item.get("title", ""),
                 "source": source_info.get("name", "Unknown") if isinstance(source_info, dict) else str(source_info),
                 "date": item.get("date", ""),
@@ -122,33 +145,23 @@ async def fetch_news_for_query(client: httpx.AsyncClient, query: str) -> list[di
                 "link": item.get("link", ""),
             })
         
-        return results
+        return news_items
     except Exception as e:
         print(f"Error fetching news for query '{query}': {e}")
         return []
 
 
-async def fetch_trends_for_term(client: httpx.AsyncClient, term: str, state_code: str) -> Optional[TrendData]:
+def fetch_trends_for_term(client: serpapi.Client, term: str, state_code: str) -> Optional[TrendData]:
     """Fetch Google Trends data from SerpAPI for a given term and state."""
-    if not SERPAPI_KEY:
-        return None
-    
     try:
-        response = await client.get(
-            "https://serpapi.com/search.json",
-            params={
-                "engine": "google_trends",
-                "q": term,
-                "date": "today 3-m",
-                "geo": state_code,
-                "api_key": SERPAPI_KEY,
-            },
-            timeout=30.0,
-        )
-        response.raise_for_status()
-        data = response.json()
+        results = client.search({
+            "engine": "google_trends",
+            "q": term,
+            "date": "today 3-m",
+            "geo": state_code,
+        })
         
-        timeline_data = data.get("interest_over_time", {}).get("timeline_data", [])
+        timeline_data = results.get("interest_over_time", {}).get("timeline_data", [])
         
         trend_points = []
         for point in timeline_data:
@@ -163,7 +176,7 @@ async def fetch_trends_for_term(client: httpx.AsyncClient, term: str, state_code
         return None
 
 
-async def generate_market_brief(news_items: list[dict], state_name: str) -> Optional[MarketBrief]:
+def generate_market_brief(news_items: list[dict], state_name: str) -> Optional[MarketBrief]:
     """Generate an AI market brief using Claude."""
     if not ANTHROPIC_API_KEY or not news_items:
         return None
@@ -176,7 +189,7 @@ async def generate_market_brief(news_items: list[dict], state_name: str) -> Opti
             for item in news_items
         ])
         
-        system_prompt = """You are a solar market intelligence analyst for Lumen Energy, a commercial rooftop solar company. 
+        system_prompt = """You are a solar policy analyst providing market intelligence on US state solar policy developments.
 You will receive a batch of recent news snippets about solar policy in a given US state. 
 Respond only in JSON with this shape:
 {
@@ -184,8 +197,22 @@ Respond only in JSON with this shape:
   "urgency_score": <number 1-10>,
   "signal": "tailwind" | "headwind" | "mixed" | "neutral",
   "top_story": "one sentence about the single most important development",
-  "action": "one sentence sales recommendation for Lumen's team"
-}"""
+  "watch_for": "one sentence highlighting key trends to monitor, upcoming rulings, pending decisions, or expected policy developments"
+}
+
+Guidelines:
+- urgency_score: 1-3 = low activity/stable, 4-6 = moderate activity, 7-10 = high activity/significant changes
+
+SIGNAL CLASSIFICATION (this is critical - get it right):
+- "tailwind" = GOOD for solar industry. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion
+- "headwind" = BAD for solar industry. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar
+- "mixed" = both positive AND negative factors present in the news
+- "neutral" = no significant policy changes, routine updates only
+
+Remember: Expansion of solar capacity, new solar programs, and pro-renewable policies are TAILWINDS (positive), not headwinds.
+
+- For watch_for: Focus on upcoming commission hearings, pending legislation, rate case decisions, interconnection rule changes, or emerging policy trends
+- Be concise and informative"""
 
         user_message = f"State: {state_name}\n\nRecent News:\n{news_text}"
         
@@ -212,7 +239,7 @@ Respond only in JSON with this shape:
             urgency_score=brief_data.get("urgency_score", 5),
             signal=brief_data.get("signal", "neutral"),
             top_story=brief_data.get("top_story", ""),
-            action=brief_data.get("action", ""),
+            watch_for=brief_data.get("watch_for", ""),
             timestamp=datetime.now().isoformat(),
         )
     except Exception as e:
@@ -242,70 +269,81 @@ async def get_state_data(state_abbr: str) -> StateDataResponse:
     state_name = state["name"]
     state_code = state["code"]
     
+    if not SERPAPI_KEY:
+        return StateDataResponse(
+            state=state,
+            news=[],
+            brief=None,
+            trends=[],
+            error="SERPAPI_KEY not configured",
+        )
+    
+    # Initialize SerpAPI client
+    client = serpapi.Client(api_key=SERPAPI_KEY)
+    
     # Build queries for news
     queries = [
-        f"net metering {state_name} 2025",
+        f"net metering {state_name} 2026",
         f"commercial solar incentive {state_name}",
         f"{state_name} utility commission solar ruling",
         "ITC solar tax credit",
     ]
     
-    # Build terms for trends
-    trend_terms = [
-        "commercial solar",
-        f"net metering {state_name}",
-        "ITC extension",
-        "solar incentives",
-    ]
+    # Build terms for trends (with state-specific context)
+    trend_terms = []
+    for term in SEARCH_TERMS:
+        if term == "community solar":
+            trend_terms.append(f"community solar {state_name}")
+        elif term == "virtual power plant":
+            trend_terms.append(f"virtual power plant {state_name}")
+        else:
+            trend_terms.append(term)
     
-    async with httpx.AsyncClient() as client:
-        # Fetch news and trends in parallel
-        news_tasks = [fetch_news_for_query(client, q) for q in queries]
-        trends_tasks = [fetch_trends_for_term(client, term, state_code) for term in trend_terms]
-        
-        all_results = await asyncio.gather(*news_tasks, *trends_tasks, return_exceptions=True)
-        
-        # Process news results
-        news_results_raw = all_results[:len(queries)]
-        all_news = []
-        seen_urls = set()
-        
-        for result in news_results_raw:
-            if isinstance(result, Exception):
+    # Fetch news for all queries
+    all_news = []
+    seen_urls = set()
+    
+    for query in queries:
+        news_items = fetch_news_for_query(client, query)
+        for item in news_items:
+            title = item.get("title", "")
+            snippet = item.get("snippet", "")
+            link = item.get("link", "")
+            
+            # Skip irrelevant articles
+            if not is_relevant_article(title, snippet):
                 continue
-            for item in result:
-                if item["link"] not in seen_urls:
-                    seen_urls.add(item["link"])
-                    signal = classify_signal(item["title"] + " " + item["snippet"])
-                    all_news.append(NewsResult(
-                        title=item["title"],
-                        source=item["source"],
-                        date=item["date"],
-                        snippet=item["snippet"],
-                        link=item["link"],
-                        signal=signal,
-                    ))
-        
-        # Process trends results
-        trends_results_raw = all_results[len(queries):]
-        trends = []
-        for result in trends_results_raw:
-            if isinstance(result, TrendData):
-                trends.append(result)
-        
-        # Generate AI brief
-        brief = await generate_market_brief([n.model_dump() for n in all_news], state_name)
-        
-        error_msg = None
-        if not SERPAPI_KEY:
-            error_msg = "SERPAPI_KEY not configured"
-        elif not all_news and not brief:
-            error_msg = "No data available"
-        
-        return StateDataResponse(
-            state=state,
-            news=all_news,
-            brief=brief,
-            trends=trends,
-            error=error_msg,
-        )
+            
+            if link and link not in seen_urls:
+                seen_urls.add(link)
+                signal = classify_signal(title + " " + snippet)
+                all_news.append(NewsResult(
+                    title=title,
+                    source=item.get("source", "Unknown"),
+                    date=item.get("date", ""),
+                    snippet=snippet,
+                    link=link,
+                    signal=signal,
+                ))
+    
+    # Fetch trends for all terms
+    trends = []
+    for term in trend_terms:
+        trend_data = fetch_trends_for_term(client, term, state_code)
+        if trend_data:
+            trends.append(trend_data)
+    
+    # Generate AI brief
+    brief = generate_market_brief([n.model_dump() for n in all_news], state_name)
+    
+    error_msg = None
+    if not all_news and not brief:
+        error_msg = "No data available"
+    
+    return StateDataResponse(
+        state=state,
+        news=all_news,
+        brief=brief,
+        trends=trends,
+        error=error_msg,
+    )
