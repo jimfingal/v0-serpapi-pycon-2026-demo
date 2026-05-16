@@ -58,10 +58,10 @@ export function MarketBrief({ brief }: MarketBriefProps) {
         <span className="text-gray-400">{brief.top_story}</span>
       </div>
 
-      {/* Action */}
-      <div className="bg-[#00C48C]/10 border border-[#00C48C]/20 rounded-lg p-4">
-        <span className="font-semibold text-[#00C48C]">Action: </span>
-        <span className="text-gray-300">{brief.action}</span>
+      {/* Watch For */}
+      <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+        <span className="font-semibold text-blue-400">Watch For: </span>
+        <span className="text-gray-300">{brief.watch_for}</span>
       </div>
     </div>
   )

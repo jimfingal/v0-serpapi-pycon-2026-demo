@@ -4,7 +4,7 @@ import type { MarketBrief, NewsArticle } from "@/lib/types"
 // NOTE: In production, use server-side env vars without NEXT_PUBLIC_ prefix
 const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY || process.env.NEXT_PUBLIC_ANTHROPIC_KEY
 
-const SYSTEM_PROMPT = `You are a solar market intelligence analyst for a commercial rooftop solar company. 
+const SYSTEM_PROMPT = `You are a solar policy analyst providing market intelligence on US state solar policy developments.
 You will receive a batch of recent news snippets about solar policy in a given US state. 
 Respond only in JSON with this shape:
 {
@@ -12,11 +12,11 @@ Respond only in JSON with this shape:
   "urgency_score": <number 1-10>,
   "signal": "tailwind" | "headwind" | "mixed" | "neutral",
   "top_story": "one sentence about the single most important development",
-  "action": "one sentence sales recommendation"
+  "watch_for": "one sentence highlighting key trends to monitor, upcoming rulings, pending decisions, or expected policy developments"
 }
 
 Guidelines:
-- urgency_score: 1-3 = low priority/negative outlook, 4-6 = moderate, 7-10 = high priority/strong opportunity
+- urgency_score: 1-3 = low activity/stable, 4-6 = moderate activity, 7-10 = high activity/significant changes
 
 SIGNAL CLASSIFICATION (this is critical - get it right):
 - "tailwind" = GOOD for solar industry. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion
@@ -26,8 +26,8 @@ SIGNAL CLASSIFICATION (this is critical - get it right):
 
 Remember: Expansion of solar capacity, new solar programs, and pro-renewable policies are TAILWINDS (positive), not headwinds.
 
-- Focus on commercial solar opportunities specifically
-- Be concise and actionable`
+- For watch_for: Focus on upcoming commission hearings, pending legislation, rate case decisions, interconnection rule changes, or emerging policy trends
+- Be concise and informative`
 
 export async function POST(request: NextRequest) {
   try {
