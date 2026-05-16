@@ -103,15 +103,39 @@ def is_relevant_article(title: str, snippet: str) -> bool:
 def classify_signal(text: str) -> str:
     """Classify a news story as tailwind, headwind, or neutral based on keywords."""
     text_lower = text.lower()
+    
+    # Check for specific phrases first (higher priority)
+    headwind_phrases = [
+        "tax credit expir", "itc expir", "credit expir", "incentive expir",
+        "tax credit phaseout", "credit phaseout", "subsidy cut", "program end",
+        "net metering cut", "net metering reduc", "tariff increas"
+    ]
+    tailwind_phrases = [
+        "tax credit extension", "itc extension", "credit extension",
+        "new incentive", "incentive program", "capacity approv",
+        "megawatt approv", "solar expansion", "community solar"
+    ]
+    
+    # Check headwind phrases first
+    for phrase in headwind_phrases:
+        if phrase in text_lower:
+            return "headwind"
+    
+    # Check tailwind phrases
+    for phrase in tailwind_phrases:
+        if phrase in text_lower:
+            return "tailwind"
+    
+    # Fall back to keyword counting
     tailwind_keywords = [
-        "incentive", "credit", "extension", "approve", "pass", "growth", 
+        "extension", "approve", "pass", "growth", 
         "support", "expand", "boost", "increase", "benefit", "launch",
         "new program", "megawatt", "capacity", "investment", "funding"
     ]
     headwind_keywords = [
-        "cut", "repeal", "reduce", "oppose", "block", "delay", 
+        "expir", "cut", "repeal", "reduce", "oppose", "block", "delay", 
         "ruling against", "eliminate", "restrict", "end", "halt",
-        "tariff", "fee", "penalty", "ban"
+        "tariff", "fee", "penalty", "ban", "phaseout", "phase out"
     ]
     
     tailwind_count = sum(1 for kw in tailwind_keywords if kw in text_lower)
