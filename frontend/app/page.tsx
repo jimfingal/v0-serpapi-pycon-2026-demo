@@ -163,8 +163,8 @@ export default function Dashboard() {
       {/* Footer */}
       <footer className="flex-shrink-0 border-t border-[#2a2d3a] px-4 py-2 md:px-6">
         <div className="flex items-center justify-between text-xs text-[#6b7280]">
-          <span>Lumen Energy Market Intelligence</span>
-          <span>Powered by SerpApi + Claude</span>
+          <span>Lumen Energy Market Intelligence Dashboard</span>
+          <span>Powered by SerpAPI + Claude</span>
         </div>
       </footer>
     </div>
