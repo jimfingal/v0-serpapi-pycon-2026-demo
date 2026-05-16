@@ -17,7 +17,15 @@ Respond only in JSON with this shape:
 
 Guidelines:
 - urgency_score: 1-3 = low priority/negative outlook, 4-6 = moderate, 7-10 = high priority/strong opportunity
-- signal: tailwind = positive policy environment for solar, headwind = challenging environment, mixed = both positive and negative factors, neutral = no significant changes
+
+SIGNAL CLASSIFICATION (this is critical - get it right):
+- "tailwind" = GOOD for solar industry. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion
+- "headwind" = BAD for solar industry. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar
+- "mixed" = both positive AND negative factors present in the news
+- "neutral" = no significant policy changes, routine updates only
+
+Remember: Expansion of solar capacity, new solar programs, and pro-renewable policies are TAILWINDS (positive), not headwinds.
+
 - Focus on commercial solar opportunities specifically
 - Be concise and actionable`
 
