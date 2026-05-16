@@ -64,15 +64,9 @@ export function MarketBrief({ brief, isLoading, error }: MarketBriefProps) {
           <h2 className="font-semibold text-[#e5e7eb]">AI Market Brief</h2>
           <span className="text-xs text-[#6b7280]">Updated just now</span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className={cn('px-3 py-1 rounded-full text-sm font-medium', getSignalColor(brief.signal))}>
-            {getSignalLabel(brief.signal)}
-          </span>
-          <div className="flex items-center gap-1">
-            <span className="text-2xl font-bold text-[#00C48C]">{brief.urgency_score}</span>
-            <span className="text-sm text-[#6b7280]">/10</span>
-          </div>
-        </div>
+        <span className={cn('px-3 py-1 rounded-full text-sm font-medium', getSignalColor(brief.signal))}>
+          {getSignalLabel(brief.signal)}
+        </span>
       </div>
 
       <p className="text-[#e5e7eb] mb-4 leading-relaxed">{brief.brief}</p>

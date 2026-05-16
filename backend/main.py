@@ -94,24 +94,76 @@ class StateDataResponse(BaseModel):
     error: Optional[str] = None
 
 
-def is_relevant_article(title: str, snippet: str) -> bool:
-    """Check if an article is relevant to solar/energy topics."""
+def is_relevant_article(title: str, snippet: str, state_name: str = None) -> bool:
+    """Check if an article is relevant to solar/energy topics and the given state."""
     text = f"{title} {snippet}".lower()
-    return any(keyword.lower() in text for keyword in RELEVANCE_KEYWORDS)
+    
+    # Must contain solar/energy keywords
+    has_energy_keyword = any(keyword.lower() in text for keyword in RELEVANCE_KEYWORDS)
+    if not has_energy_keyword:
+        return False
+    
+    # If state is provided, check for state relevance
+    if state_name:
+        state_lower = state_name.lower()
+        # List of other states to filter out (if article mentions these but not our state)
+        other_states = [
+            "california", "texas", "new york", "florida", "massachusetts",
+            "colorado", "new jersey", "arizona", "illinois", "washington",
+            "oregon", "delaware", "nevada", "georgia", "north carolina",
+            "south carolina", "pennsylvania", "ohio", "michigan", "virginia",
+            "maryland", "connecticut", "minnesota", "wisconsin", "indiana"
+        ]
+        
+        # Check if article mentions our target state
+        mentions_target_state = state_lower in text
+        
+        # Check if article mentions other states
+        other_state_mentions = [s for s in other_states if s != state_lower and s in text]
+        
+        # If article mentions other states but not our target state, filter it out
+        if other_state_mentions and not mentions_target_state:
+            return False
+    
+    return True
 
 
 def classify_signal(text: str) -> str:
     """Classify a news story as tailwind, headwind, or neutral based on keywords."""
     text_lower = text.lower()
+    
+    # Check for specific phrases first (higher priority)
+    headwind_phrases = [
+        "tax credit expir", "itc expir", "credit expir", "incentive expir",
+        "tax credit phaseout", "credit phaseout", "subsidy cut", "program end",
+        "net metering cut", "net metering reduc", "tariff increas"
+    ]
+    tailwind_phrases = [
+        "tax credit extension", "itc extension", "credit extension",
+        "new incentive", "incentive program", "capacity approv",
+        "megawatt approv", "solar expansion", "community solar"
+    ]
+    
+    # Check headwind phrases first
+    for phrase in headwind_phrases:
+        if phrase in text_lower:
+            return "headwind"
+    
+    # Check tailwind phrases
+    for phrase in tailwind_phrases:
+        if phrase in text_lower:
+            return "tailwind"
+    
+    # Fall back to keyword counting
     tailwind_keywords = [
-        "incentive", "credit", "extension", "approve", "pass", "growth", 
+        "extension", "approve", "pass", "growth", 
         "support", "expand", "boost", "increase", "benefit", "launch",
         "new program", "megawatt", "capacity", "investment", "funding"
     ]
     headwind_keywords = [
-        "cut", "repeal", "reduce", "oppose", "block", "delay", 
+        "expir", "cut", "repeal", "reduce", "oppose", "block", "delay", 
         "ruling against", "eliminate", "restrict", "end", "halt",
-        "tariff", "fee", "penalty", "ban"
+        "tariff", "fee", "penalty", "ban", "phaseout", "phase out"
     ]
     
     tailwind_count = sum(1 for kw in tailwind_keywords if kw in text_lower)
@@ -201,15 +253,22 @@ Respond only in JSON with this shape:
 }
 
 Guidelines:
-- urgency_score: 1-3 = low activity/stable, 4-6 = moderate activity, 7-10 = high activity/significant changes
+- THE SCORE AND SIGNAL MUST BE ALIGNED:
+  - urgency_score 1-3 = "headwind" (bad news for solar)
+  - urgency_score 4-6 = "neutral" or "mixed" (no clear direction)
+  - urgency_score 7-10 = "tailwind" (good news for solar)
 
 SIGNAL CLASSIFICATION (this is critical - get it right):
-- "tailwind" = GOOD for solar industry. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion
-- "headwind" = BAD for solar industry. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar
-- "mixed" = both positive AND negative factors present in the news
-- "neutral" = no significant policy changes, routine updates only
+- "tailwind" (score 7-10) = GOOD for solar industry, encourages solar development. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion, ITC tax credit EXTENSION or EXPANSION, new tax credits, increased funding
+- "headwind" (score 1-3) = BAD for solar industry, discourages solar development. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar, ITC tax credit EXPIRATION or REDUCTION, tax credit phaseout, subsidy cuts, regulatory uncertainty
+- "mixed" (score 4-6) = both positive AND negative factors present in the news
+- "neutral" (score 4-6) = no significant policy changes, routine updates only
 
-Remember: Expansion of solar capacity, new solar programs, and pro-renewable policies are TAILWINDS (positive), not headwinds.
+IMPORTANT DISTINCTIONS:
+- ITC/tax credit EXTENSION, EXPANSION, or RENEWAL = TAILWIND (score 7-10)
+- ITC/tax credit EXPIRATION, REDUCTION, or PHASEOUT = HEADWIND (score 1-3)
+- New capacity, new programs, new investments = TAILWIND (score 7-10)
+- Program cuts, project cancellations, regulatory barriers = HEADWIND (score 1-3)
 
 - For watch_for: Focus on upcoming commission hearings, pending legislation, rate case decisions, interconnection rule changes, or emerging policy trends
 - Be concise and informative"""
@@ -310,8 +369,8 @@ async def get_state_data(state_abbr: str) -> StateDataResponse:
             snippet = item.get("snippet", "")
             link = item.get("link", "")
             
-            # Skip irrelevant articles
-            if not is_relevant_article(title, snippet):
+            # Skip irrelevant articles or articles about other states
+            if not is_relevant_article(title, snippet, state_name):
                 continue
             
             if link and link not in seen_urls:
