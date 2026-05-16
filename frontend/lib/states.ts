@@ -1,0 +1,14 @@
+import type { State } from './types'
+
+export const MONITORED_STATES: State[] = [
+  { name: "California", abbreviation: "CA", code: "US-CA" },
+  { name: "Texas", abbreviation: "TX", code: "US-TX" },
+  { name: "New York", abbreviation: "NY", code: "US-NY" },
+  { name: "Florida", abbreviation: "FL", code: "US-FL" },
+  { name: "Massachusetts", abbreviation: "MA", code: "US-MA" },
+  { name: "Colorado", abbreviation: "CO", code: "US-CO" },
+  { name: "New Jersey", abbreviation: "NJ", code: "US-NJ" },
+  { name: "Arizona", abbreviation: "AZ", code: "US-AZ" },
+  { name: "Illinois", abbreviation: "IL", code: "US-IL" },
+  { name: "Washington", abbreviation: "WA", code: "US-WA" },
+]
