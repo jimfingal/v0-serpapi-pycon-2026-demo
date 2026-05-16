@@ -204,12 +204,16 @@ Guidelines:
 - urgency_score: 1-3 = low activity/stable, 4-6 = moderate activity, 7-10 = high activity/significant changes
 
 SIGNAL CLASSIFICATION (this is critical - get it right):
-- "tailwind" = GOOD for solar industry. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion
-- "headwind" = BAD for solar industry. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar
+- "tailwind" = GOOD for solar industry, encourages solar development. Examples: new solar capacity approved, incentive programs launched, net metering expanded, renewable energy mandates, pro-solar legislation passed, utility solar investments, community solar expansion, ITC tax credit EXTENSION or EXPANSION, new tax credits, increased funding
+- "headwind" = BAD for solar industry, discourages solar development. Examples: solar tariffs/fees introduced, net metering reduced, incentive programs cut, anti-solar legislation, permitting restrictions, utility opposition to rooftop solar, ITC tax credit EXPIRATION or REDUCTION, tax credit phaseout, subsidy cuts, regulatory uncertainty
 - "mixed" = both positive AND negative factors present in the news
 - "neutral" = no significant policy changes, routine updates only
 
-Remember: Expansion of solar capacity, new solar programs, and pro-renewable policies are TAILWINDS (positive), not headwinds.
+IMPORTANT DISTINCTIONS:
+- ITC/tax credit EXTENSION, EXPANSION, or RENEWAL = TAILWIND (good - keeps incentives flowing)
+- ITC/tax credit EXPIRATION, REDUCTION, or PHASEOUT = HEADWIND (bad - removes incentives)
+- New capacity, new programs, new investments = TAILWIND
+- Program cuts, project cancellations, regulatory barriers = HEADWIND
 
 - For watch_for: Focus on upcoming commission hearings, pending legislation, rate case decisions, interconnection rule changes, or emerging policy trends
 - Be concise and informative"""
