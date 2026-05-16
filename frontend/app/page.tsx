@@ -62,8 +62,8 @@ export default function Dashboard() {
               <Sun className="w-6 h-6 text-[#00C48C]" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-[#e5e7eb]">Lumen Energy</h1>
-              <p className="text-xs text-[#6b7280]">Solar Policy Intelligence</p>
+              <h1 className="text-lg font-bold text-[#e5e7eb]">Solar Policy Intelligence</h1>
+              <p className="text-xs text-[#6b7280]">Market Intelligence Dashboard</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -163,7 +163,7 @@ export default function Dashboard() {
       {/* Footer */}
       <footer className="flex-shrink-0 border-t border-[#2a2d3a] px-4 py-2 md:px-6">
         <div className="flex items-center justify-between text-xs text-[#6b7280]">
-          <span>Lumen Energy Market Intelligence Dashboard</span>
+          <span>Solar Policy Intelligence</span>
           <span>Powered by SerpAPI + Claude</span>
         </div>
       </footer>

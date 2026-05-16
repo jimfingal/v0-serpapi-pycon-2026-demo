@@ -83,9 +83,9 @@ export function MarketBrief({ brief, isLoading, error }: MarketBriefProps) {
           <span className="text-[#9ca3af]">{brief.top_story}</span>
         </div>
         
-        <div className="bg-[#0f1117] border border-[#2a2d3a] rounded-lg p-4">
-          <span className="font-semibold text-[#00C48C]">Lumen Action: </span>
-          <span className="text-[#e5e7eb]">{brief.action}</span>
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
+          <span className="font-semibold text-blue-400">Watch For: </span>
+          <span className="text-[#e5e7eb]">{brief.watch_for}</span>
         </div>
       </div>
     </div>
