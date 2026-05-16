@@ -34,8 +34,11 @@ export async function GET(request: NextRequest) {
 
   // Add state-specific context to some search terms
   const termsWithState = SEARCH_TERMS.map((term) => {
-    if (term === "net metering") {
-      return `net metering ${stateName}`
+    if (term === "community solar") {
+      return `community solar ${stateName}`
+    }
+    if (term === "utility commission solar ruling") {
+      return `${stateName} utility commission solar ruling`
     }
     return term
   })

@@ -19,8 +19,8 @@ export const MONITORED_STATES: StateConfig[] = [
 
 export const SEARCH_TERMS = [
   "commercial solar",
-  "net metering",
-  "ITC extension",
+  "community solar",
+  "utility commission solar ruling",
   "solar incentives",
 ]
 
