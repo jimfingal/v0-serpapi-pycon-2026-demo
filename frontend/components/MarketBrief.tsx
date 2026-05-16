@@ -29,6 +29,15 @@ export function MarketBrief({ brief, isLoading, error }: MarketBriefProps) {
     }
   }
 
+  const getScoreColor = (signal: string) => {
+    switch (signal) {
+      case 'tailwind': return 'text-[#00C48C]'
+      case 'headwind': return 'text-red-500'
+      case 'mixed': return 'text-yellow-500'
+      default: return 'text-[#6b7280]'
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="bg-[#1a1d27] border border-[#2a2d3a] rounded-lg p-6 mb-6">
@@ -69,7 +78,7 @@ export function MarketBrief({ brief, isLoading, error }: MarketBriefProps) {
             {getSignalLabel(brief.signal)}
           </span>
           <div className="flex items-center gap-1">
-            <span className="text-2xl font-bold text-[#00C48C]">{brief.urgency_score}</span>
+            <span className={cn("text-2xl font-bold", getScoreColor(brief.signal))}>{brief.urgency_score}</span>
             <span className="text-sm text-[#6b7280]">/10</span>
           </div>
         </div>
