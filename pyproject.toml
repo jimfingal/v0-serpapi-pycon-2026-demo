@@ -1,8 +1,0 @@
-[project]
-name = "solar-policy-dashboard"
-version = "0.1.0"
-description = "Solar policy intelligence dashboard"
-requires-python = ">=3.9"
-dependencies = [
-    "serpapi>=0.1.5",
-]
