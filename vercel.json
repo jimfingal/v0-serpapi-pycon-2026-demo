@@ -1,12 +1,12 @@
 {
-  "rewrites": [
-    {
-      "source": "/api/news",
-      "destination": "/api/news/route"
+  "experimentalServices": {
+    "frontend": {
+      "entrypoint": "frontend",
+      "routePrefix": "/"
     },
-    {
-      "source": "/api/trends",
-      "destination": "/api/trends/route"
+    "backend": {
+      "entrypoint": "backend/main.py",
+      "routePrefix": "/api"
     }
-  ]
+  }
 }
